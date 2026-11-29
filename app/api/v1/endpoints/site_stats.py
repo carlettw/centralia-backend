@@ -3,6 +3,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.api.deps import require_admin
 from app.models.site_stats import SiteStats
@@ -51,9 +52,13 @@ def _compute_live_stats(db: Session) -> dict:
     ).scalar_one()
     satisfaction_percent = round((float(avg_rating) / 5) * 100) if avg_rating else 0
 
+    if settings.SITE_STATS_SATISFACTION_PERCENT > 0:
+        satisfaction_percent = settings.SITE_STATS_SATISFACTION_PERCENT
+
     return {
-        "completed_trips": int(completed_trips),
-        "happy_travelers": int(happy_travelers),
+        # Sayt ochilishidan oldingi tarix + saytdagi yakunlangan buyurtmalar
+        "completed_trips": settings.SITE_STATS_BASE_COMPLETED_TRIPS + int(completed_trips),
+        "happy_travelers": settings.SITE_STATS_BASE_HAPPY_TRAVELERS + int(happy_travelers),
         "satisfaction_percent": satisfaction_percent,
     }
 

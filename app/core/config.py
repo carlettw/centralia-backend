@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     SUPABASE_STORAGE_BUCKET: str = "media"
 
+    # Bosh sahifa statistikasi: sayt ishga tushishidan OLDINGI haqiqiy tarix.
+    # Saytdagi yakunlangan buyurtmalar shu bazaviy raqamlar USTIGA qo'shiladi.
+    SITE_STATS_BASE_COMPLETED_TRIPS: int = 500
+    SITE_STATS_BASE_HAPPY_TRAVELERS: int = 0
+    # 0 bo'lsa - sharhlardan jonli hisoblanadi; aks holda shu foiz ko'rsatiladi.
+    SITE_STATS_SATISFACTION_PERCENT: int = 98
+
     SUPPORTED_LANGUAGES: List[str] = ["uz", "ru", "en"]
     DEFAULT_LANGUAGE: str = "uz"
 
