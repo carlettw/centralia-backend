@@ -43,8 +43,8 @@ class Settings(BaseSettings):
 
     # Bosh sahifa statistikasi: sayt ishga tushishidan OLDINGI haqiqiy tarix.
     # Saytdagi yakunlangan buyurtmalar shu bazaviy raqamlar USTIGA qo'shiladi.
-    SITE_STATS_BASE_COMPLETED_TRIPS: int = 500
-    SITE_STATS_BASE_HAPPY_TRAVELERS: int = 0
+    SITE_STATS_BASE_COMPLETED_TRIPS: int = 2000
+    SITE_STATS_BASE_HAPPY_TRAVELERS: int = 5000
     # 0 bo'lsa - sharhlardan jonli hisoblanadi; aks holda shu foiz ko'rsatiladi.
     SITE_STATS_SATISFACTION_PERCENT: int = 98
 
