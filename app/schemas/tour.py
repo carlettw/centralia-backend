@@ -123,6 +123,18 @@ class ReviewCreate(BaseModel):
     reviewer_country: str | None = None
 
 
+class ReviewImport(BaseModel):
+    """Admin: boshqa platformadagi (masalan, GetYourGuide) haqiqiy sharhni ko'chirish."""
+    tour_id: uuid.UUID
+    reviewer_name: str = Field(min_length=1, max_length=120)
+    reviewer_country: str | None = Field(default=None, max_length=100)
+    rating: int = Field(default=5, ge=1, le=5)
+    text: str = Field(min_length=3, max_length=5000)
+    images: list[str] = Field(default_factory=list, max_length=10)
+    source: str = Field(default="getyourguide", max_length=50)
+    source_url: str | None = Field(default=None, max_length=500)
+
+
 class TourListItem(BaseModel):
     """Tour ro'yxati (kartochka) uchun yengil sxema."""
     model_config = ConfigDict(from_attributes=True)

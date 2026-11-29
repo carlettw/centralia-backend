@@ -10,7 +10,7 @@ from app.api.deps import require_admin, get_current_user
 from app.crud import booking as booking_crud, tour as tour_crud
 from app.models.content import Review
 from app.models.user import User
-from app.schemas.tour import ReviewOut, ReviewCreate
+from app.schemas.tour import ReviewOut, ReviewCreate, ReviewImport
 
 router = APIRouter(prefix="/reviews", tags=["Reviews"])
 
@@ -64,6 +64,44 @@ def create_review(
         images=data.images,
         source="site",
         is_verified=True,
+    )
+    db.add(review)
+    db.commit()
+    db.refresh(review)
+    return review
+
+
+@router.post("/import", response_model=ReviewOut, status_code=201, dependencies=[Depends(require_admin)])
+def import_review(data: ReviewImport, db: Session = Depends(get_db)):
+    """
+    Admin: boshqa platformadagi haqiqiy sharhni ko'chirish (faqat admin).
+    Manba (`source`, `source_url`) saqlanadi; sayt bronidan kelmagani uchun
+    `is_verified` = False. Bir xil manba havolasi + matn ikki marta qo'shilmaydi.
+    """
+    tour = tour_crud.get_by_id(db, data.tour_id)
+    if not tour:
+        raise HTTPException(status_code=404, detail="Tur topilmadi")
+
+    duplicate = db.execute(
+        select(Review).where(
+            Review.tour_id == data.tour_id,
+            Review.reviewer_name == data.reviewer_name,
+            Review.text == data.text,
+        )
+    ).scalar_one_or_none()
+    if duplicate:
+        return duplicate
+
+    review = Review(
+        tour_id=data.tour_id,
+        reviewer_name=data.reviewer_name,
+        reviewer_country=data.reviewer_country,
+        rating=data.rating,
+        text=data.text,
+        images=data.images,
+        source=data.source,
+        source_url=data.source_url,
+        is_verified=False,
     )
     db.add(review)
     db.commit()
